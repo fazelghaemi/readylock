@@ -1,0 +1,823 @@
+/* ==========================================================================
+   ReadyLock Admin UI (ردی لاک - رابط کاربری مدیریت)
+   نسخه: مدرن، جذاب، نرم، راست‌چین، و کاملاً scoped
+   نکته: تمام قوانین زیر فقط روی .readylock-wrap اعمال می‌شوند
+   ========================================================================== */
+
+/* -------------------------------
+   0) پایه‌ها + متغیرها
+-------------------------------- */
+.readylock-wrap {
+  --rl-bg: #ffffff;
+  --rl-surface: #fbfbfd;
+  --rl-surface-2: #f6f7fb;
+
+  --rl-text: #111827;
+  --rl-text-2: #374151;
+  --rl-muted: #6b7280;
+
+  --rl-border: rgba(17, 24, 39, 0.10);
+  --rl-border-2: rgba(17, 24, 39, 0.16);
+
+  --rl-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --rl-shadow: 0 10px 30px rgba(16, 24, 40, 0.10);
+  --rl-shadow-lg: 0 18px 50px rgba(16, 24, 40, 0.16);
+
+  --rl-radius-sm: 10px;
+  --rl-radius: 14px;
+  --rl-radius-lg: 18px;
+
+  --rl-primary: #2563eb;
+  --rl-primary-2: #1d4ed8;
+  --rl-primary-soft: rgba(37, 99, 235, 0.10);
+
+  --rl-success: #16a34a;
+  --rl-success-soft: rgba(22, 163, 74, 0.12);
+
+  --rl-warning: #f59e0b;
+  --rl-warning-soft: rgba(245, 158, 11, 0.14);
+
+  --rl-danger: #ef4444;
+  --rl-danger-soft: rgba(239, 68, 68, 0.12);
+
+  --rl-focus: rgba(37, 99, 235, 0.35);
+
+  --rl-code-bg: rgba(2, 6, 23, 0.06);
+  --rl-code-border: rgba(2, 6, 23, 0.12);
+
+  --rl-grid-gap: 14px;
+
+  /* فونت‌ها */
+  --rl-font: iranyekan, vazirmatn, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --rl-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* حالت تیره خودکار (اگر مرورگر/سیستم تیره باشد) */
+@media (prefers-color-scheme: dark) {
+  .readylock-wrap {
+    --rl-bg: #0b1220;
+    --rl-surface: rgba(255, 255, 255, 0.04);
+    --rl-surface-2: rgba(255, 255, 255, 0.06);
+
+    --rl-text: rgba(255, 255, 255, 0.92);
+    --rl-text-2: rgba(255, 255, 255, 0.78);
+    --rl-muted: rgba(255, 255, 255, 0.60);
+
+    --rl-border: rgba(255, 255, 255, 0.10);
+    --rl-border-2: rgba(255, 255, 255, 0.16);
+
+    --rl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --rl-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+    --rl-shadow-lg: 0 18px 60px rgba(0, 0, 0, 0.55);
+
+    --rl-primary-soft: rgba(37, 99, 235, 0.20);
+    --rl-success-soft: rgba(22, 163, 74, 0.20);
+    --rl-warning-soft: rgba(245, 158, 11, 0.22);
+    --rl-danger-soft: rgba(239, 68, 68, 0.20);
+
+    --rl-code-bg: rgba(255, 255, 255, 0.08);
+    --rl-code-border: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* -------------------------------
+   1) بدنه کلی صفحات ReadyLock
+-------------------------------- */
+.readylock-wrap {
+  font-family: var(--rl-font);
+  direction: rtl;
+  color: var(--rl-text);
+  line-height: 1.75;
+  letter-spacing: -0.1px;
+}
+
+.readylock-wrap h1,
+.readylock-wrap h2,
+.readylock-wrap h3 {
+  color: var(--rl-text);
+  letter-spacing: -0.2px;
+}
+
+.readylock-wrap h1 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.readylock-wrap h2 {
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.readylock-wrap h3 {
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+.readylock-wrap p.description,
+.readylock-wrap .description {
+  color: var(--rl-muted);
+  font-size: 13px;
+}
+
+.readylock-wrap .readylock-muted {
+  color: var(--rl-muted);
+  font-size: 13px;
+}
+
+/* -------------------------------
+   2) هدر/تیتر زیبا (اختیاری)
+-------------------------------- */
+.readylock-wrap .readylock-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.readylock-wrap .readylock-header .dashicons {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--rl-primary);
+}
+
+.readylock-wrap .readylock-header .readylock-header-title {
+  margin: 0;
+  font-weight: 800;
+}
+
+.readylock-wrap .readylock-header .readylock-header-subtitle {
+  margin: 0;
+  color: var(--rl-muted);
+  font-size: 13px;
+}
+
+/* -------------------------------
+   3) کارت‌های مدرن (readylock-card-admin)
+-------------------------------- */
+.readylock-wrap .readylock-card-admin {
+  background: linear-gradient(180deg, var(--rl-surface), var(--rl-bg));
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius-lg);
+  box-shadow: var(--rl-shadow-sm);
+  padding: 16px 16px;
+  margin: 14px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.readylock-wrap .readylock-card-admin:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(900px 260px at 10% -10%, var(--rl-primary-soft), transparent 55%),
+              radial-gradient(700px 220px at 95% 0%, rgba(16, 185, 129, 0.10), transparent 55%);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.readylock-wrap .readylock-card-admin > * {
+  position: relative;
+  z-index: 1;
+}
+
+.readylock-wrap .readylock-card-admin:hover {
+  border-color: var(--rl-border-2);
+  box-shadow: var(--rl-shadow);
+  transform: translateY(-1px);
+  transition: 180ms ease;
+}
+
+.readylock-wrap .readylock-card-admin hr {
+  border: 0;
+  border-top: 1px solid var(--rl-border);
+  margin: 14px 0;
+}
+
+/* یک تیتر کوچک داخل کارت */
+.readylock-wrap .readylock-card-admin .readylock-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.readylock-wrap .readylock-card-admin .readylock-section-title .readylock-badge {
+  margin-right: auto;
+}
+
+/* -------------------------------
+   4) فرم‌ها (inputs/textarea/select)
+-------------------------------- */
+.readylock-wrap .form-table th {
+  width: 260px;
+  padding-right: 0;
+  color: var(--rl-text-2);
+  font-weight: 700;
+}
+
+.readylock-wrap .form-table td {
+  vertical-align: top;
+}
+
+.readylock-wrap input[type="text"],
+.readylock-wrap input[type="url"],
+.readylock-wrap input[type="number"],
+.readylock-wrap textarea,
+.readylock-wrap select {
+  border-radius: 12px !important;
+  border: 1px solid var(--rl-border) !important;
+  background: var(--rl-bg) !important;
+  box-shadow: none !important;
+  transition: 160ms ease;
+  outline: none !important;
+}
+
+.readylock-wrap textarea {
+  font-family: var(--rl-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  padding: 12px 12px !important;
+}
+
+.readylock-wrap input[type="text"],
+.readylock-wrap input[type="url"],
+.readylock-wrap input[type="number"],
+.readylock-wrap select {
+  padding: 8px 10px !important;
+}
+
+.readylock-wrap input:focus,
+.readylock-wrap textarea:focus,
+.readylock-wrap select:focus {
+  border-color: rgba(37, 99, 235, 0.60) !important;
+  box-shadow: 0 0 0 4px var(--rl-focus) !important;
+}
+
+.readylock-wrap .regular-text {
+  max-width: 520px;
+}
+
+.readylock-wrap .large-text {
+  max-width: 920px;
+}
+
+/* placeholder بهتر */
+.readylock-wrap input::placeholder,
+.readylock-wrap textarea::placeholder {
+  color: rgba(107, 114, 128, 0.80);
+}
+
+/* -------------------------------
+   5) دکمه‌ها (سازگار با وردپرس ولی خوشگل‌تر)
+-------------------------------- */
+.readylock-wrap .button.button-primary {
+  background: linear-gradient(180deg, var(--rl-primary), var(--rl-primary-2)) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 8px 14px !important;
+  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.20) !important;
+  transition: 160ms ease !important;
+}
+
+.readylock-wrap .button.button-primary:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px rgba(37, 99, 235, 0.26) !important;
+}
+
+.readylock-wrap .button.button-primary:active {
+  transform: translateY(0px);
+  box-shadow: 0 8px 14px rgba(37, 99, 235, 0.18) !important;
+}
+
+.readylock-wrap .button {
+  border-radius: 12px !important;
+}
+
+.readylock-wrap .button:focus {
+  box-shadow: 0 0 0 4px var(--rl-focus) !important;
+}
+
+/* -------------------------------
+   6) سوییچ حرفه‌ای (readylock-switch)
+-------------------------------- */
+.readylock-wrap .readylock-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.readylock-wrap .readylock-switch input[type="checkbox"] {
+  width: 44px;
+  height: 26px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(107, 114, 128, 0.25);
+  border: 1px solid var(--rl-border);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: 160ms ease;
+  outline: none;
+  margin: 0;
+}
+
+.readylock-wrap .readylock-switch input[type="checkbox"]::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  background: var(--rl-bg);
+  border: 1px solid var(--rl-border);
+  border-radius: 50%;
+  box-shadow: var(--rl-shadow-sm);
+  transition: 180ms cubic-bezier(.2,.9,.2,1);
+}
+
+.readylock-wrap .readylock-switch input[type="checkbox"]:checked {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(37, 99, 235, 0.42);
+}
+
+.readylock-wrap .readylock-switch input[type="checkbox"]:checked::after {
+  right: 21px;
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.55);
+}
+
+.readylock-wrap .readylock-switch input[type="checkbox"]:focus {
+  box-shadow: 0 0 0 4px var(--rl-focus);
+}
+
+/* نسخه قدیمی که در بعضی فایل‌ها slider دارد */
+.readylock-wrap .readylock-switch .readylock-slider {
+  display: none;
+}
+
+/* -------------------------------
+   7) بدج‌ها و کد-بدج‌ها
+-------------------------------- */
+.readylock-wrap .readylock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface-2);
+  color: var(--rl-text-2);
+}
+
+.readylock-wrap .readylock-badge.is-primary {
+  background: var(--rl-primary-soft);
+  border-color: rgba(37, 99, 235, 0.25);
+  color: var(--rl-primary);
+}
+
+.readylock-wrap .readylock-badge.is-success {
+  background: var(--rl-success-soft);
+  border-color: rgba(22, 163, 74, 0.28);
+  color: var(--rl-success);
+}
+
+.readylock-wrap .readylock-badge.is-warning {
+  background: var(--rl-warning-soft);
+  border-color: rgba(245, 158, 11, 0.30);
+  color: #b45309;
+}
+
+.readylock-wrap .readylock-badge.is-danger {
+  background: var(--rl-danger-soft);
+  border-color: rgba(239, 68, 68, 0.30);
+  color: var(--rl-danger);
+}
+
+.readylock-wrap .readylock-inline-code,
+.readylock-wrap code.readylock-inline-code {
+  font-family: var(--rl-mono);
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: var(--rl-code-bg);
+  border: 1px solid var(--rl-code-border);
+  color: var(--rl-text);
+  display: inline-block;
+  margin: 2px 2px;
+  vertical-align: middle;
+}
+
+/* -------------------------------
+   8) جدول‌ها (widefat) - تمیز و مدرن
+-------------------------------- */
+.readylock-wrap table.widefat {
+  border-radius: var(--rl-radius);
+  overflow: hidden;
+  border: 1px solid var(--rl-border);
+  box-shadow: var(--rl-shadow-sm);
+}
+
+.readylock-wrap table.widefat thead th {
+  background: linear-gradient(180deg, var(--rl-surface-2), var(--rl-surface));
+  color: var(--rl-text-2);
+  font-weight: 800;
+  border-bottom: 1px solid var(--rl-border);
+  padding: 12px 10px;
+}
+
+.readylock-wrap table.widefat tbody td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--rl-border);
+}
+
+.readylock-wrap table.widefat.striped > tbody > :nth-child(odd) {
+  background: rgba(2, 6, 23, 0.02);
+}
+
+@media (prefers-color-scheme: dark) {
+  .readylock-wrap table.widefat.striped > tbody > :nth-child(odd) {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+
+.readylock-wrap table.widefat tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.06);
+}
+
+/* -------------------------------
+   9) گرید نقش‌ها (Bypass Roles)
+-------------------------------- */
+.readylock-wrap .readylock-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rl-grid-gap);
+  max-width: 920px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1180px) {
+  .readylock-wrap .readylock-roles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 782px) {
+  .readylock-wrap .readylock-roles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.readylock-wrap .readylock-role-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--rl-radius);
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface);
+  box-shadow: var(--rl-shadow-sm);
+  transition: 160ms ease;
+  cursor: pointer;
+}
+
+.readylock-wrap .readylock-role-item:hover {
+  border-color: var(--rl-border-2);
+  transform: translateY(-1px);
+  box-shadow: var(--rl-shadow);
+}
+
+.readylock-wrap .readylock-role-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/* -------------------------------
+   10) details/summary زیبا
+-------------------------------- */
+.readylock-wrap details {
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius);
+  background: var(--rl-surface);
+  padding: 10px 12px;
+  max-width: 920px;
+}
+
+.readylock-wrap summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--rl-text-2);
+  list-style: none;
+  position: relative;
+  padding-right: 26px;
+}
+
+.readylock-wrap summary::-webkit-details-marker {
+  display: none;
+}
+
+.readylock-wrap summary:before {
+  content: "▸";
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateY(1px);
+  transition: 160ms ease;
+  color: var(--rl-primary);
+}
+
+.readylock-wrap details[open] summary:before {
+  content: "▾";
+}
+
+.readylock-wrap details pre {
+  margin-top: 10px;
+  border-radius: var(--rl-radius);
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface-2);
+  padding: 12px 12px;
+  overflow: auto;
+  font-family: var(--rl-mono);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* -------------------------------
+   11) نوتیس‌های داخلی (اختیاری)
+-------------------------------- */
+.readylock-wrap .readylock-alert {
+  border-radius: var(--rl-radius);
+  padding: 10px 12px;
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface);
+  max-width: 920px;
+}
+
+.readylock-wrap .readylock-alert.is-success {
+  border-color: rgba(22, 163, 74, 0.30);
+  background: var(--rl-success-soft);
+}
+
+.readylock-wrap .readylock-alert.is-warning {
+  border-color: rgba(245, 158, 11, 0.32);
+  background: var(--rl-warning-soft);
+}
+
+.readylock-wrap .readylock-alert.is-danger {
+  border-color: rgba(239, 68, 68, 0.32);
+  background: var(--rl-danger-soft);
+}
+
+.readylock-wrap .readylock-alert .readylock-alert-title {
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+/* -------------------------------
+   12) استایل‌های ویژه textarea JSON
+-------------------------------- */
+.readylock-wrap textarea[name="wc_mapping_json"],
+.readylock-wrap textarea[name="locks_json"],
+.readylock-wrap textarea[name="meta_catalog_text"] {
+  max-width: 920px;
+  border: 1px solid var(--rl-border) !important;
+  background: linear-gradient(180deg, var(--rl-bg), var(--rl-surface)) !important;
+  box-shadow: var(--rl-shadow-sm) !important;
+}
+
+.readylock-wrap textarea[name="wc_mapping_json"]:focus,
+.readylock-wrap textarea[name="locks_json"]:focus,
+.readylock-wrap textarea[name="meta_catalog_text"]:focus {
+  box-shadow: 0 0 0 4px var(--rl-focus), var(--rl-shadow) !important;
+}
+
+/* -------------------------------
+   13) ریزه‌کاری‌های RTL + وردپرس
+-------------------------------- */
+.readylock-wrap ul,
+.readylock-wrap ol {
+  padding-right: 18px;
+  padding-left: 0;
+}
+
+.readylock-wrap .notice p {
+  font-family: var(--rl-font);
+}
+
+.readylock-wrap a {
+  color: var(--rl-primary);
+}
+
+.readylock-wrap a:hover {
+  color: var(--rl-primary-2);
+}
+
+/* -------------------------------
+   14) انیمیشن‌های لطیف
+-------------------------------- */
+@keyframes rlFadeInUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.readylock-wrap .readylock-card-admin {
+  animation: rlFadeInUp 260ms ease both;
+}
+
+/* -------------------------------
+   15) ریسپانسیو/موبایل وردپرس
+-------------------------------- */
+@media (max-width: 782px) {
+  .readylock-wrap .form-table th {
+    width: auto;
+    padding-bottom: 6px;
+  }
+  .readylock-wrap .form-table td {
+    padding-top: 0;
+  }
+}
+
+/* -------------------------------
+   16) زیباسازی select
+-------------------------------- */
+.readylock-wrap select {
+  min-width: 220px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--rl-muted) 50%),
+    linear-gradient(135deg, var(--rl-muted) 50%, transparent 50%),
+    linear-gradient(to right, transparent, transparent);
+  background-position:
+    calc(18px) calc(50% - 2px),
+    calc(12px) calc(50% - 2px),
+    0 0;
+  background-size:
+    6px 6px,
+    6px 6px,
+    100% 100%;
+  background-repeat: no-repeat;
+  padding-right: 34px !important;
+}
+
+/* -------------------------------
+   17) کلاس‌های کمکی کوچک
+-------------------------------- */
+.readylock-wrap .readylock-row {
+  display: flex;
+  gap: var(--rl-grid-gap);
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.readylock-wrap .readylock-col {
+  flex: 1 1 360px;
+  min-width: 280px;
+}
+
+.readylock-wrap .readylock-divider {
+  height: 1px;
+  background: var(--rl-border);
+  margin: 12px 0;
+}
+
+.readylock-wrap .readylock-kbd {
+  font-family: var(--rl-mono);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface-2);
+}
+
+/* -------------------------------
+   18) بهبود خوانایی WP notices داخل صفحات ReadyLock
+-------------------------------- */
+.readylock-wrap .notice {
+  border-radius: var(--rl-radius);
+  border: 1px solid var(--rl-border) !important;
+  box-shadow: var(--rl-shadow-sm);
+}
+
+.readylock-wrap .notice.notice-success {
+  border-color: rgba(22, 163, 74, 0.30) !important;
+}
+
+.readylock-wrap .notice.notice-error {
+  border-color: rgba(239, 68, 68, 0.30) !important;
+}
+
+.readylock-wrap .notice.notice-warning {
+  border-color: rgba(245, 158, 11, 0.30) !important;
+}
+
+.readylock-wrap .notice.notice-info {
+  border-color: rgba(59, 130, 246, 0.30) !important;
+}
+
+/* -------------------------------
+   19) بهینه‌سازی نمایش pre
+-------------------------------- */
+.readylock-wrap pre {
+  font-family: var(--rl-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  border-radius: var(--rl-radius);
+  border: 1px solid var(--rl-border);
+  background: var(--rl-surface-2);
+  padding: 12px;
+}
+
+/* -------------------------------
+   20) ریز اصلاحات برای لیبل‌ها
+-------------------------------- */
+.readylock-wrap label {
+  color: var(--rl-text-2);
+}
+
+.readylock-wrap .form-table label {
+  font-weight: 700;
+}
+
+/* -------------------------------
+   21) حالت‌های تعاملی بهتر برای لینک‌های کمکی
+-------------------------------- */
+.readylock-wrap .readylock-muted a,
+.readylock-wrap .description a {
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(37, 99, 235, 0.45);
+}
+
+.readylock-wrap .readylock-muted a:hover,
+.readylock-wrap .description a:hover {
+  border-bottom-color: rgba(37, 99, 235, 0.80);
+}
+
+/* -------------------------------
+   22) یک پنل کوچک آمار (برای آینده)
+-------------------------------- */
+.readylock-wrap .readylock-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rl-grid-gap);
+  max-width: 920px;
+}
+
+@media (max-width: 1020px) {
+  .readylock-wrap .readylock-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 782px) {
+  .readylock-wrap .readylock-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.readylock-wrap .readylock-stat {
+  border-radius: var(--rl-radius-lg);
+  border: 1px solid var(--rl-border);
+  background: linear-gradient(180deg, var(--rl-surface), var(--rl-bg));
+  padding: 14px 14px;
+  box-shadow: var(--rl-shadow-sm);
+}
+
+.readylock-wrap .readylock-stat .readylock-stat-title {
+  color: var(--rl-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.readylock-wrap .readylock-stat .readylock-stat-value {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.4px;
+}
+
+/* -------------------------------
+   23) کنترل‌های امنیتی/دسترسی‌پذیری
+-------------------------------- */
+.readylock-wrap :focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--rl-focus);
+  border-radius: 12px;
+}
+
+/* -------------------------------
+   24) حالت چاپ (در صورت اسکرین‌شات گرفتن)
+-------------------------------- */
+@media print {
+  .readylock-wrap .readylock-card-admin {
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+  }
+  .readylock-wrap .button,
+  .readylock-wrap .notice,
+  #wpadminbar {
+    display: none !important;
+  }
+}

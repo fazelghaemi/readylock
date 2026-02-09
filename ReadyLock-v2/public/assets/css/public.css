@@ -1,0 +1,435 @@
+/* ==========================================================================
+   ReadyLock Public UI (فرانت) - ردی لاک
+   هدف: پیام قفل‌شده فوق‌مدرن، سبک، واکنش‌گرا، RTL-friendly، و سازگار با هر قالب
+   نکته: تمام قوانین زیر فقط روی .readylock-lock-wrap اعمال می‌شوند
+   ========================================================================== */
+
+/* -------------------------------
+   0) متغیرها + پایه‌ها
+-------------------------------- */
+.readylock-lock-wrap {
+  /* رنگ‌ها */
+  --rlp-bg: #ffffff;
+  --rlp-surface: #fbfbfd;
+  --rlp-surface-2: #f6f7fb;
+
+  --rlp-text: #0f172a;
+  --rlp-text-2: #1f2937;
+  --rlp-muted: #6b7280;
+
+  --rlp-border: rgba(15, 23, 42, 0.12);
+  --rlp-border-2: rgba(15, 23, 42, 0.18);
+
+  --rlp-primary: #2563eb;
+  --rlp-primary-2: #1d4ed8;
+  --rlp-primary-soft: rgba(37, 99, 235, 0.12);
+
+  --rlp-success: #16a34a;
+  --rlp-warning: #f59e0b;
+  --rlp-danger: #ef4444;
+
+  --rlp-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --rlp-shadow: 0 14px 40px rgba(16, 24, 40, 0.14);
+  --rlp-shadow-lg: 0 22px 70px rgba(16, 24, 40, 0.20);
+
+  --rlp-radius-sm: 12px;
+  --rlp-radius: 16px;
+  --rlp-radius-lg: 22px;
+
+  --rlp-focus: rgba(37, 99, 235, 0.35);
+
+  /* تایپوگرافی */
+  --rlp-font: iranyekan, vazirmatn, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --rlp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* اندازه‌ها */
+  --rlp-gap: 12px;
+  --rlp-pad: 14px;
+  --rlp-max: 820px;
+}
+
+/* حالت تیره خودکار */
+@media (prefers-color-scheme: dark) {
+  .readylock-lock-wrap {
+    --rlp-bg: #0b1220;
+    --rlp-surface: rgba(255, 255, 255, 0.04);
+    --rlp-surface-2: rgba(255, 255, 255, 0.06);
+
+    --rlp-text: rgba(255, 255, 255, 0.92);
+    --rlp-text-2: rgba(255, 255, 255, 0.80);
+    --rlp-muted: rgba(255, 255, 255, 0.62);
+
+    --rlp-border: rgba(255, 255, 255, 0.12);
+    --rlp-border-2: rgba(255, 255, 255, 0.18);
+
+    --rlp-primary-soft: rgba(37, 99, 235, 0.22);
+
+    --rlp-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --rlp-shadow: 0 16px 46px rgba(0, 0, 0, 0.50);
+    --rlp-shadow-lg: 0 24px 76px rgba(0, 0, 0, 0.66);
+  }
+}
+
+/* احترام به کاربرانی که motion را کم می‌خواهند */
+@media (prefers-reduced-motion: reduce) {
+  .readylock-lock-wrap * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* -------------------------------
+   1) کانتینر و RTL
+-------------------------------- */
+.readylock-lock-wrap {
+  direction: rtl;
+  font-family: var(--rlp-font);
+  color: var(--rlp-text);
+  line-height: 1.8;
+  letter-spacing: -0.12px;
+
+  /* فضای تنفسی و عدم تداخل */
+  margin: 14px 0;
+}
+
+.readylock-lock-wrap a {
+  text-decoration: none;
+}
+
+/* -------------------------------
+   2) انیمیشن‌ها
+-------------------------------- */
+@keyframes rlpFadeInUp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rlpShimmer {
+  0% { transform: translateX(-30%); opacity: 0.0; }
+  30% { opacity: 0.35; }
+  100% { transform: translateX(120%); opacity: 0.0; }
+}
+
+@keyframes rlpPulseRing {
+  0% { transform: scale(0.92); opacity: 0.0; }
+  35% { opacity: 0.25; }
+  100% { transform: scale(1.15); opacity: 0.0; }
+}
+
+/* -------------------------------
+   3) کارت اصلی قفل
+-------------------------------- */
+.readylock-lock-wrap .readylock-lock-card {
+  width: 100%;
+  max-width: var(--rlp-max);
+
+  border-radius: var(--rlp-radius-lg);
+  border: 1px solid var(--rlp-border);
+  background: linear-gradient(180deg, var(--rlp-surface), var(--rlp-bg));
+  box-shadow: var(--rlp-shadow-sm);
+
+  padding: calc(var(--rlp-pad) + 2px);
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: start;
+
+  position: relative;
+  overflow: hidden;
+
+  animation: rlpFadeInUp 280ms ease both;
+}
+
+/* پس‌زمینه‌ی جذاب ولی سبک */
+.readylock-lock-wrap .readylock-lock-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 260px at 12% -10%, var(--rlp-primary-soft), transparent 55%),
+    radial-gradient(700px 220px at 95% 0%, rgba(16, 185, 129, 0.10), transparent 55%),
+    radial-gradient(550px 200px at 20% 120%, rgba(245, 158, 11, 0.10), transparent 55%);
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+/* shimmer خیلی لطیف */
+.readylock-lock-wrap .readylock-lock-card::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
+  transform: translateX(-30%);
+  animation: rlpShimmer 2.4s ease-in-out infinite;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* hover */
+.readylock-lock-wrap .readylock-lock-card:hover {
+  border-color: var(--rlp-border-2);
+  box-shadow: var(--rlp-shadow);
+  transform: translateY(-1px);
+  transition: 180ms ease;
+}
+
+/* -------------------------------
+   4) آیکن قفل
+-------------------------------- */
+.readylock-lock-wrap .readylock-lock-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+
+  font-size: 22px;
+  position: relative;
+  box-shadow: var(--rlp-shadow-sm);
+}
+
+.readylock-lock-wrap .readylock-lock-icon::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 24px;
+  background: radial-gradient(circle, rgba(37,99,235,0.22), transparent 60%);
+  animation: rlpPulseRing 2.4s ease infinite;
+}
+
+/* -------------------------------
+   5) محتوا
+-------------------------------- */
+.readylock-lock-wrap .readylock-lock-content {
+  position: relative;
+  z-index: 1;
+}
+
+.readylock-lock-wrap .readylock-lock-title {
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--rlp-text);
+  letter-spacing: -0.25px;
+  margin-bottom: 6px;
+}
+
+.readylock-lock-wrap .readylock-lock-body {
+  font-size: 14px;
+  color: var(--rlp-text-2);
+  margin-bottom: 12px;
+}
+
+.readylock-lock-wrap .readylock-lock-body p {
+  margin: 0 0 8px;
+}
+
+.readylock-lock-wrap .readylock-lock-body ul,
+.readylock-lock-wrap .readylock-lock-body ol {
+  margin: 8px 0 0;
+  padding-right: 18px;
+}
+
+.readylock-lock-wrap .readylock-lock-body li {
+  margin: 4px 0;
+}
+
+/* لینک‌های داخل body (وقتی allow_custom_html روشن باشد) */
+.readylock-lock-wrap .readylock-lock-body a {
+  color: var(--rlp-primary);
+  border-bottom: 1px dashed rgba(37, 99, 235, 0.55);
+  transition: 160ms ease;
+}
+.readylock-lock-wrap .readylock-lock-body a:hover {
+  color: var(--rlp-primary-2);
+  border-bottom-color: rgba(37, 99, 235, 0.90);
+}
+
+/* -------------------------------
+   6) اکشن‌ها
+-------------------------------- */
+.readylock-lock-wrap .readylock-lock-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* CTA دکمه اصلی */
+.readylock-lock-wrap .readylock-lock-cta.button,
+.readylock-lock-wrap .readylock-lock-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 14px;
+  border-radius: 14px;
+
+  background: linear-gradient(180deg, var(--rlp-primary), var(--rlp-primary-2));
+  color: #fff !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
+
+  font-weight: 900;
+  font-size: 13px;
+
+  transition: 170ms ease;
+  user-select: none;
+}
+
+.readylock-lock-wrap .readylock-lock-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  box-shadow: 0 18px 36px rgba(37, 99, 235, 0.28);
+}
+
+.readylock-lock-wrap .readylock-lock-cta:active {
+  transform: translateY(0px);
+  box-shadow: 0 12px 22px rgba(37, 99, 235, 0.20);
+}
+
+/* لینک ورود */
+.readylock-lock-wrap .readylock-lock-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 14px;
+
+  background: var(--rlp-surface-2);
+  border: 1px solid var(--rlp-border);
+
+  color: var(--rlp-text-2);
+  font-weight: 800;
+  font-size: 13px;
+
+  box-shadow: var(--rlp-shadow-sm);
+  transition: 160ms ease;
+}
+
+.readylock-lock-wrap .readylock-lock-login:hover {
+  transform: translateY(-1px);
+  border-color: var(--rlp-border-2);
+  box-shadow: var(--rlp-shadow);
+}
+
+.readylock-lock-wrap .readylock-lock-login::before {
+  content: "👤";
+  font-size: 14px;
+}
+
+/* -------------------------------
+   7) پاورقی
+-------------------------------- */
+.readylock-lock-wrap .readylock-lock-footnote {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--rlp-muted);
+  opacity: 0.95;
+}
+
+/* -------------------------------
+   8) حالت minimal
+-------------------------------- */
+.readylock-lock-wrap.readylock-style-minimal .readylock-lock-card {
+  grid-template-columns: 46px 1fr;
+  padding: 12px;
+  border-radius: var(--rlp-radius);
+}
+
+.readylock-lock-wrap.readylock-style-minimal .readylock-lock-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  font-size: 18px;
+}
+
+.readylock-lock-wrap.readylock-style-minimal .readylock-lock-title {
+  font-size: 15px;
+}
+
+.readylock-lock-wrap.readylock-style-minimal .readylock-lock-body {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.readylock-lock-wrap.readylock-style-minimal .readylock-lock-card::after {
+  animation-duration: 3.4s;
+  opacity: 0.18;
+}
+
+/* -------------------------------
+   9) حالت وقتی داخل محتوا/کادرهای تنگ است
+-------------------------------- */
+.readylock-lock-wrap.is-compact .readylock-lock-card {
+  max-width: 640px;
+}
+
+/* -------------------------------
+   10) دسترسی‌پذیری (Focus)
+-------------------------------- */
+.readylock-lock-wrap a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--rlp-focus);
+  border-radius: 14px;
+}
+
+/* -------------------------------
+   11) ریسپانسیو
+-------------------------------- */
+@media (max-width: 680px) {
+  .readylock-lock-wrap .readylock-lock-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .readylock-lock-wrap .readylock-lock-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .readylock-lock-wrap .readylock-lock-actions {
+    gap: 8px;
+  }
+
+  .readylock-lock-wrap .readylock-lock-cta,
+  .readylock-lock-wrap .readylock-lock-login {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* -------------------------------
+   12) سازگاری با قالب‌هایی که button های خاص دارند
+-------------------------------- */
+/* جلوگیری از اینکه قالب‌ها padding/line-height عجیب روی لینک CTA اعمال کنند */
+.readylock-lock-wrap .readylock-lock-cta,
+.readylock-lock-wrap .readylock-lock-login {
+  line-height: 1.2;
+}
+
+/* -------------------------------
+   13) یک حالت "VIP" برای آینده (اختیاری)
+-------------------------------- */
+/* اگر بعداً خواستی روی wrapper کلاس readylock-variant-vip بزاری، این‌ها آماده‌اند */
+.readylock-lock-wrap.readylock-variant-vip .readylock-lock-card::before {
+  background:
+    radial-gradient(900px 260px at 12% -10%, rgba(234, 179, 8, 0.18), transparent 55%),
+    radial-gradient(700px 220px at 95% 0%, rgba(245, 158, 11, 0.14), transparent 55%),
+    radial-gradient(550px 200px at 20% 120%, rgba(16, 185, 129, 0.10), transparent 55%);
+}
+
+.readylock-lock-wrap.readylock-variant-vip .readylock-lock-cta {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  box-shadow: 0 14px 28px rgba(245, 158, 11, 0.24);
+}
+
+.readylock-lock-wrap.readylock-variant-vip .readylock-lock-cta:hover {
+  box-shadow: 0 18px 36px rgba(245, 158, 11, 0.30);
+}
