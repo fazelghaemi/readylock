@@ -1,18 +1,21 @@
 <?php
 /**
- * Plugin Name: ReadyLock | ردی لاک
+ * Plugin Name: ردی لاک | ReadyLock
  * Plugin URI: https://readystudio.ir
- * Description: افزونه «ردی لاک» دسترسی به متاهای انتخابی (از جمله JSON پرامپت) را بر اساس پلن‌های خریداری‌شده در ووکامرس قفل می‌کند.
+ * Description: قفل‌گذاری متای اختصاصی (مثل JSON پرامپت) و باز کردن دسترسی بر اساس پلن‌های ووکامرس.
  * Version: 0.2.0
  * Author: فاضل قائمی | ردی استودیو
  * Author URI: https://readystudio.ir
  * Text Domain: readylock
  * Domain Path: /languages
+ *
  * Requires at least: 6.0
  * Requires PHP: 7.4
+ *
  * WC requires at least: 7.0
  * WC tested up to: 9.0
- * License: GPL-2.0-or-later
+ *
+ * @package ReadyLock
  */
 
 declare(strict_types=1);
@@ -21,175 +24,169 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// -----------------------------------------------------------------------------
-// ثابت‌ها
-// -----------------------------------------------------------------------------
-
-if (!defined('READYLOCK_VERSION')) {
-    define('READYLOCK_VERSION', '0.1.0');
-}
-
-if (!defined('READYLOCK_PLUGIN_FILE')) {
-    define('READYLOCK_PLUGIN_FILE', __FILE__);
-}
-
-if (!defined('READYLOCK_PLUGIN_DIR')) {
-    define('READYLOCK_PLUGIN_DIR', plugin_dir_path(__FILE__));
-}
-
-if (!defined('READYLOCK_PLUGIN_URL')) {
-    define('READYLOCK_PLUGIN_URL', plugin_dir_url(__FILE__));
-}
-
-// -----------------------------------------------------------------------------
-// توابع کمکی (داخل همین فایل برای سادگی بوت و جلوگیری از خطای early-load)
-// -----------------------------------------------------------------------------
-
 /**
- * بررسی فعال بودن ووکامرس (بدون ایجاد Fatal)
+ * --------------------------------------------------------------------------
+ * ثابت‌های اصلی افزونه
+ * --------------------------------------------------------------------------
  */
-function readylock_is_woocommerce_active(): bool
-{
-    return class_exists('WooCommerce') || function_exists('WC');
-}
+define('READYLOCK_VERSION', '0.1.0');
+define('READYLOCK_PLUGIN_FILE', __FILE__);
+define('READYLOCK_PLUGIN_BASENAME', plugin_basename(__FILE__));
+define('READYLOCK_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('READYLOCK_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 /**
- * نمایش نوتیس ادمین (کاملاً فارسی)
+ * --------------------------------------------------------------------------
+ * ترجمه افزونه
+ * --------------------------------------------------------------------------
+ */
+function readylock_load_textdomain(): void
+{
+    // مسیر زبان‌ها: wp-content/plugins/ReadyLock/languages
+    load_plugin_textdomain(
+        'readylock',
+        false,
+        dirname(READYLOCK_PLUGIN_BASENAME) . '/languages'
+    );
+}
+add_action('plugins_loaded', 'readylock_load_textdomain', 5);
+
+/**
+ * --------------------------------------------------------------------------
+ * سازگاری با HPOS (High-Performance Order Storage)
+ * --------------------------------------------------------------------------
  *
- * @param string $message متن پیام
- * @param string $type نوع پیام: error|warning|success|info
+ * این اعلان باید قبل از init ووکامرس انجام شود.
  */
-function readylock_admin_notice(string $message, string $type = 'error'): void
+function readylock_declare_hpos_compatibility(): void
 {
-    if (!is_admin()) {
+    if (!class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
         return;
     }
 
-    // فقط مدیران سایت
-    if (!current_user_can('manage_options')) {
-        return;
-    }
-
-    $type = in_array($type, array('error', 'warning', 'success', 'info'), true) ? $type : 'error';
-
-    add_action('admin_notices', static function () use ($message, $type): void {
-        echo '<div class="notice notice-' . esc_attr($type) . '"><p>';
-        echo esc_html($message);
-        echo '</p></div>';
-    }, 10);
+    // custom_order_tables نام feature مربوط به HPOS است.
+    \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+        'custom_order_tables',
+        READYLOCK_PLUGIN_FILE,
+        true
+    );
 }
+add_action('before_woocommerce_init', 'readylock_declare_hpos_compatibility');
 
 /**
- * بررسی اولیه محیط برای جلوگیری از اجرای ناقص
+ * --------------------------------------------------------------------------
+ * بررسی پیش‌نیازهای محیط
+ * --------------------------------------------------------------------------
  */
 function readylock_environment_ok(): bool
 {
-    // PHP
-    if (version_compare(PHP_VERSION, '7.4.0', '<')) {
-        readylock_admin_notice('افزونه ردی لاک به PHP نسخه ۷.۴ یا بالاتر نیاز دارد.', 'error');
+    // 1) PHP
+    if (version_compare(PHP_VERSION, '7.4', '<')) {
+        add_action('admin_notices', static function () {
+            echo '<div class="notice notice-error"><p><strong>ردی لاک:</strong> '
+                . esc_html__('برای اجرای افزونه، نسخه PHP باید حداقل 7.4 باشد.', 'readylock')
+                . '</p></div>';
+        });
         return false;
     }
 
-    // ووکامرس (برای خرید پلن‌ها ضروری است)
-    if (!readylock_is_woocommerce_active()) {
-        readylock_admin_notice('برای کارکرد ردی لاک، افزونه ووکامرس باید نصب و فعال باشد.', 'warning');
+    // 2) WordPress (اختیاری ولی بهتر است)
+    global $wp_version;
+    if (isset($wp_version) && is_string($wp_version) && version_compare($wp_version, '6.0', '<')) {
+        add_action('admin_notices', static function () {
+            echo '<div class="notice notice-error"><p><strong>ردی لاک:</strong> '
+                . esc_html__('برای اجرای افزونه، نسخه وردپرس باید حداقل 6.0 باشد.', 'readylock')
+                . '</p></div>';
+        });
+        return false;
+    }
+
+    // 3) WooCommerce (برای منو/ادمین هم لازم است چون ساختار پلن‌ها بر اساس ووکامرس است)
+    if (!class_exists('WooCommerce') && !function_exists('WC')) {
+        add_action('admin_notices', static function () {
+            echo '<div class="notice notice-warning"><p><strong>ردی لاک:</strong> '
+                . esc_html__('برای کارکرد افزونه، ووکامرس باید نصب و فعال باشد.', 'readylock')
+                . '</p></div>';
+        });
         return false;
     }
 
     return true;
 }
 
-// -----------------------------------------------------------------------------
-// بارگذاری امن فایل‌های هسته (بدون Fatal در صورت ناقص بودن ساختار)
-// -----------------------------------------------------------------------------
+/**
+ * --------------------------------------------------------------------------
+ * نمایش خطای لود نشدن هسته افزونه (کلاس اصلی)
+ * --------------------------------------------------------------------------
+ */
+function readylock_core_missing_notice(string $details = ''): void
+{
+    add_action('admin_notices', static function () use ($details) {
+        echo '<div class="notice notice-error"><p><strong>ردی لاک:</strong> ';
+        echo esc_html__('ردی لاک هنوز به‌طور کامل آماده نشده است (کلاس اصلی افزونه یافت نشد).', 'readylock');
 
-$readylock_includes = array(
-    READYLOCK_PLUGIN_DIR . 'includes/helpers/functions.php',
-    READYLOCK_PLUGIN_DIR . 'includes/security/class-capabilities.php',
-    READYLOCK_PLUGIN_DIR . 'includes/class-activator.php',
-    READYLOCK_PLUGIN_DIR . 'includes/class-deactivator.php',
-    READYLOCK_PLUGIN_DIR . 'includes/class-readylock.php',
-
-    // ماژول‌های دسترسی
-    READYLOCK_PLUGIN_DIR . 'includes/access/class-meta-lock.php',
-    READYLOCK_PLUGIN_DIR . 'includes/access/class-plan-resolver.php',
-    READYLOCK_PLUGIN_DIR . 'includes/access/class-access-control.php',
-    READYLOCK_PLUGIN_DIR . 'includes/access/class-rest-protector.php',
-
-    // بخش عمومی/ادمین
-    READYLOCK_PLUGIN_DIR . 'public/class-publicsite.php',
-    READYLOCK_PLUGIN_DIR . 'admin/class-admin.php',
-
-    // یکپارچه‌سازی ووکامرس
-    READYLOCK_PLUGIN_DIR . 'includes/integrations/woocommerce/class-wc-plan-mapper.php',
-    READYLOCK_PLUGIN_DIR . 'includes/integrations/woocommerce/class-wc-order-listener.php',
-
-    // تنظیمات ادمین
-    READYLOCK_PLUGIN_DIR . 'includes/admin/class-admin-settings.php',
-);
-
-foreach ($readylock_includes as $file) {
-    if (is_readable($file)) {
-        require_once $file;
-    } else {
-        // فایل‌های optional را خطا نگیریم؛ اما اگر فایل‌های حیاتی نبودند، نوتیس بدهیم.
-        // فایل‌های حیاتی: helpers + class-readylock
-        $basename = basename((string) $file);
-
-        if (in_array($basename, array('functions.php', 'class-readylock.php'), true)) {
-            readylock_admin_notice(
-                'ردی لاک: یک فایل ضروری پیدا نشد یا قابل خواندن نیست: ' . $basename,
-                'error'
-            );
+        if ($details !== '') {
+            echo '<br/><span style="color:#6b7280;">' . esc_html($details) . '</span>';
         }
-    }
+
+        echo '</p></div>';
+    });
 }
 
-// -----------------------------------------------------------------------------
-// سازگاری رسمی با HPOS (Custom Order Tables) در ووکامرس
-// -----------------------------------------------------------------------------
-
-add_action('before_woocommerce_init', static function (): void {
-    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
-        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
-            'custom_order_tables',
-            READYLOCK_PLUGIN_FILE,
-            true
-        );
-    }
-});
-
-// -----------------------------------------------------------------------------
-// اکتیو/دی‌اکتیو
-// -----------------------------------------------------------------------------
-
-register_activation_hook(__FILE__, static function (): void {
-    if (class_exists('\ReadyLock\Activator')) {
-        \ReadyLock\Activator::activate();
-    }
-});
-
-register_deactivation_hook(__FILE__, static function (): void {
-    if (class_exists('\ReadyLock\Deactivator')) {
-        \ReadyLock\Deactivator::deactivate();
-    }
-});
-
-// -----------------------------------------------------------------------------
-// بوت افزونه
-// -----------------------------------------------------------------------------
-
-add_action('plugins_loaded', static function (): void {
+/**
+ * --------------------------------------------------------------------------
+ * بوت کردن افزونه
+ * --------------------------------------------------------------------------
+ */
+function readylock_boot(): void
+{
+    // اگر پیش‌نیازها آماده نیست، بوت را متوقف کن (ولی پیام می‌دهیم)
     if (!readylock_environment_ok()) {
         return;
     }
 
-    // کلاس اصلی باید وجود داشته باشد
-    if (!class_exists('\ReadyLock\ReadyLock')) {
-        readylock_admin_notice('ردی لاک هنوز به‌طور کامل آماده نشده است (کلاس اصلی افزونه یافت نشد).', 'error');
+    // 1) لود هسته (بدون Composer)
+    $core_file = READYLOCK_PLUGIN_DIR . 'includes/class-readylock.php';
+
+    if (!is_readable($core_file)) {
+        readylock_core_missing_notice('فایل هسته یافت نشد: includes/class-readylock.php');
         return;
     }
 
-    // اجرای هسته
-    \ReadyLock\ReadyLock::instance()->run();
-}, 20);
+    require_once $core_file;
+
+    // 2) بررسی وجود کلاس اصلی
+    $core_class = 'ReadyLock\\Core\\Plugin';
+
+    if (!class_exists($core_class)) {
+        readylock_core_missing_notice('کلاس مورد انتظار پیدا نشد: ' . $core_class);
+        return;
+    }
+
+    // 3) اجرای افزونه
+    try {
+        /** @var class-string $core_class */
+        $core_class::instance()->run();
+    } catch (\Throwable $e) {
+        // جلوگیری از سفید شدن صفحه + ارائه پیام قابل فهم
+        readylock_core_missing_notice('خطای اجرای هسته: ' . $e->getMessage());
+    }
+}
+add_action('plugins_loaded', 'readylock_boot', 20);
+
+/**
+ * --------------------------------------------------------------------------
+ * اکشن لینک‌های سریع در لیست افزونه‌ها
+ * --------------------------------------------------------------------------
+ */
+function readylock_plugin_action_links(array $links): array
+{
+    $settings_url = admin_url('admin.php?page=readylock');
+
+    $custom = array(
+        '<a href="' . esc_url($settings_url) . '">' . esc_html__('تنظیمات', 'readylock') . '</a>',
+    );
+
+    return array_merge($custom, $links);
+}
+add_filter('plugin_action_links_' . READYLOCK_PLUGIN_BASENAME, 'readylock_plugin_action_links');
