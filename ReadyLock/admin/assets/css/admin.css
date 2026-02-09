@@ -1,0 +1,115 @@
+/* ReadyLock Admin UI */
+
+.readylock-wrap {
+    direction: rtl;
+    text-align: right;
+  }
+  
+  .readylock-card-admin {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+  
+    box-shadow:
+      0 10px 24px rgba(0,0,0,0.05),
+      0 2px 6px rgba(0,0,0,0.03);
+  }
+  
+  /* Switch */
+  .readylock-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+  
+  .readylock-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  .readylock-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    transition: 0.15s ease;
+  }
+  
+  .readylock-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    right: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 999px;
+    transition: 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  
+  .readylock-switch input:checked + .readylock-slider {
+    background: #111;
+  }
+  
+  .readylock-switch input:checked + .readylock-slider:before {
+    transform: translateX(-20px);
+  }
+  
+  /* Roles grid */
+  .readylock-roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+    max-width: 920px;
+  }
+  
+  .readylock-role-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  
+    padding: 10px 12px;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 12px;
+  
+    background: rgba(0,0,0,0.02);
+  }
+  
+  .readylock-role-item input[type="checkbox"] {
+    margin: 0;
+  }
+  
+  @media (max-width: 960px) {
+    .readylock-roles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .readylock-roles-grid {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+  }
+  
+  /* Small helpers */
+  .readylock-muted {
+    color: rgba(0,0,0,0.62);
+  }
+  
+  .readylock-inline-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.10);
+    background: rgba(0,0,0,0.03);
+  }
+  
